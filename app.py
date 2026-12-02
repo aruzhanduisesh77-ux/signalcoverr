@@ -12,12 +12,13 @@ TEAM = ["Дүйсеш Аружан", "Ардақұлы Бауыржан", "Ам�
 
 T = {
     "ru": {
+        "badge": "AI + RF Coverage Simulator",
         "tag": "Тепловая карта Wi-Fi сигнала внутри здания",
         "sub": "Загрузите план помещения: система найдёт стены, посчитает затухание сигнала и покажет, куда лучше поставить роутер.",
-        "start": "Начать →",
-        "f": [("1. Загрузите план", "Подойдёт картинка или схема"),
+        "start": "Начать работу →",
+        "f": [("1. Загрузите план", "Подойдёт картинка или схема помещения"),
               ("2. Материал стен", "Железобетон, кирпич, гипсокартон, металл"),
-              ("3. Тепловая карта", "Мёртвые зоны и рекомендации")],
+              ("3. Тепловая карта", "Мёртвые зоны и рекомендации по оборудованию")],
         "team": "Команда StroyTech AI",
         "roles": ["Руководитель проекта", "Разработчик прототипа", "ИИ-инженер", "Дизайнер и спикер"],
         "foot": "КазГАСА · Основы искусственного интеллекта · Группа РПЗС 25-4",
@@ -61,12 +62,13 @@ T = {
                  "drywall": "Гипсокартон", "metal": "Металл"},
     },
     "kk": {
+        "badge": "AI + RF Coverage Simulator",
         "tag": "Ғимарат ішіндегі Wi-Fi сигналының жылу картасы",
         "sub": "Бөлме жоспарын жүктеңіз: жүйе қабырғаларды табады, сигналдың әлсіреуін есептейді және роутерді қайда қою керектігін көрсетеді.",
-        "start": "Бастау →",
-        "f": [("1. Жоспарды жүктеу", "Сурет немесе сызба жеткілікті"),
+        "start": "Жұмысты бастау →",
+        "f": [("1. Жоспарды жүктеу", "Бөлменің суреті немесе сызбасы жеткілікті"),
               ("2. Қабырға материалы", "Темірбетон, кірпіш, гипсокартон, металл"),
-              ("3. Жылу картасы", "Өлі аймақтар мен ұсыныстар")],
+              ("3. Жылу картасы", "Өлі аймақтар және жабдық бойынша кеңес")],
         "team": "StroyTech AI командасы",
         "roles": ["Жоба жетекшісі", "Прототип әзірлеушісі", "ЖИ инженері", "Дизайнер және баяндамашы"],
         "foot": "ҚазБСҚА · Жасанды интеллект негіздері · РПЗС 25-4 тобы",
@@ -111,38 +113,178 @@ T = {
     },
 }
 
-# ---------- ДИЗАЙН ----------
+# ---------- ЗАМАНАУИ ДИЗАЙН ----------
 st.markdown("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 #MainMenu, footer {visibility: hidden;}
-.stApp {background: #f4f6fb;}
+.stApp {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(circle at top left, #eef4ff 0%, #f5f7fb 45%, #f8fafc 100%);
+}
 .stApp, .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp span, .stApp li, [data-testid="stMetricValue"],
-[data-testid="stCaptionContainer"] {color: #14213d;}
-[data-testid="stSidebar"] {background: #fff; border-right: 1px solid #d9dfec;}
-.block-container {padding-top: 3.5rem; max-width: 1150px;}
-[data-testid="stVerticalBlockBorderWrapper"] {background: #fff; border-radius: 14px;}
-.stButton > button {border-radius: 9px; border: 1px solid #d9dfec;
-  background: #f4f6fb; color: #14213d; font-weight: 600; width: 100%;}
-.stButton > button[kind="primary"] {background: #1d4ed8; color: #fff; border-color: #1d4ed8;}
-.stButton > button[kind="primary"] p {color: #fff;}
-[data-testid="stFileUploader"] section {background: #f4f6fb; border-radius: 10px;}
-.hero {background: #fff; border: 1px solid #d9dfec; border-radius: 16px;
-  padding: 40px 24px; text-align: center;}
-.hero h1 {margin: 0 0 6px; font-size: 2.3rem;}
-.hero h1 span {color: #1d4ed8;}
-.hero .sub {max-width: 620px; margin: 8px auto 0; color: #5b6478;}
-.card {background: #fff; border: 1px solid #d9dfec; border-radius: 14px; padding: 16px; height: 100%;}
-.card h3 {margin: 0 0 4px; font-size: 1rem;}
-.card p {margin: 0; color: #5b6478; font-size: .92rem;}
-.sec {font-size: 1.3rem; font-weight: 700; margin: 30px 0 12px;}
-.avatar {width: 44px; height: 44px; border-radius: 50%; background: #1d4ed8; color: #fff;
-  display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 8px;}
-.leg span {margin-right: 14px; font-size: .85rem; color: #5b6478;}
-.leg i {display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px;}
-.big {font-size: 2.2rem; font-weight: 800; line-height: 1.1;}
-.muted {color: #5b6478; font-size: .9rem;}
-.foot {text-align: center; color: #5b6478; margin: 36px 0 10px; font-size: .9rem;}
+[data-testid="stCaptionContainer"] {color: #0f172a;}
+
+[data-testid="stSidebar"] {
+  background: rgba(255, 255, 255, 0.94);
+  border-right: 1px solid #e2e8f0;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.03);
+}
+.block-container {padding-top: 2.8rem; padding-bottom: 3rem; max-width: 1180px;}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background: #ffffff;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+  padding: 6px 8px;
+}
+
+.stButton > button {
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  width: 100%;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.stButton > button:hover {
+  transform: translateY(-1px);
+  border-color: #93c5fd;
+  background: #f8fafc;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.10);
+}
+.stButton > button[kind="primary"] {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.55);
+}
+.stButton > button[kind="primary"]:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  box-shadow: 0 10px 24px -6px rgba(29, 78, 216, 0.65);
+}
+.stButton > button[kind="primary"] p {color: #ffffff;}
+
+[data-testid="stFileUploader"] section {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 14px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+[data-testid="stFileUploader"] section:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.hero {
+  background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 46px 28px;
+  text-align: center;
+  box-shadow: 0 20px 45px -20px rgba(15, 23, 42, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #2563eb, #0ea5e9, #10b981);
+}
+.badge {
+  display: inline-block;
+  background: #eff6ff;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.hero h1 {margin: 0 0 10px; font-size: 2.55rem; font-weight: 800; letter-spacing: -0.02em;}
+.hero h1 span {
+  background: linear-gradient(135deg, #2563eb, #0284c7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero .tag {font-size: 1.18rem; font-weight: 600; color: #1e293b; margin-bottom: 8px;}
+.hero .sub {max-width: 640px; margin: 0 auto; color: #64748b; line-height: 1.6; font-size: 0.98rem;}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 20px;
+  height: 100%;
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: #bfdbfe;
+  box-shadow: 0 16px 32px -14px rgba(37, 99, 235, 0.16);
+}
+.card h3 {margin: 0 0 6px; font-size: 1.03rem; font-weight: 700; color: #0f172a;}
+.card p {margin: 0; color: #64748b; font-size: 0.9rem; line-height: 1.5;}
+
+.sec {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin: 34px 0 14px;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+.avatar {
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  color: #ffffff !important;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.1rem;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 16px -6px rgba(37, 99, 235, 0.45);
+}
+
+.leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+.leg span {font-size: 0.85rem; color: #475569; font-weight: 500; display: inline-flex; align-items: center;}
+.leg i {display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px;}
+
+.big {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #2563eb !important;
+  margin-bottom: 4px;
+}
+.muted {color: #64748b; font-size: 0.9rem; line-height: 1.45;}
+.foot {
+  text-align: center;
+  color: #64748b;
+  margin: 40px 0 12px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.88rem;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -272,14 +414,16 @@ def render(img, walls, sig, routers):
 # ---------- ГЛАВНАЯ ----------
 def home():
     st.markdown(
-        f"""<div class="hero"><h1>📡 SignalCover <span>Heatmap</span></h1>
-        <div style="font-size:1.15rem">{t['tag']}</div>
+        f"""<div class="hero">
+        <div class="badge">{t['badge']}</div>
+        <h1>📡 SignalCover <span>Heatmap</span></h1>
+        <div class="tag">{t['tag']}</div>
         <div class="sub">{t['sub']}</div></div>""", unsafe_allow_html=True)
     st.write("")
     for col, (a, b) in zip(st.columns(3), t["f"]):
         col.markdown(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>', unsafe_allow_html=True)
     st.write("")
-    _, mid, _ = st.columns([2, 1, 2])
+    _, mid, _ = st.columns([2, 1.2, 2])
     if mid.button(t["start"], type="primary"):
         S.page = "app"
         st.rerun()
@@ -292,7 +436,8 @@ def home():
 
 # ---------- ПРИЛОЖЕНИЕ ----------
 def tool():
-    if st.button(t["back"]):
+    c_back, _ = st.columns([1, 5])
+    if c_back.button(t["back"]):
         S.page = "home"
         st.rerun()
     st.title("📡 SignalCover Heatmap")
@@ -411,28 +556,29 @@ def tool():
                     st.markdown(f"- {it}")
 
     # --- ИИ-помощник (Gemini) ---
-    st.subheader(t["ai"])
-    question = st.text_input(t["q"], t["qdef"])
-    if st.button(t["ask"]):
-        if cov is None:
-            st.warning(t["norouter"])
-        elif not api_key:
-            st.warning(t["nokey"])
-        else:
-            try:
-                from google import genai
-                client = genai.Client(api_key=api_key)
-                prompt = (
-                    f"Ты инженер-радиотехник. План: ширина {width_m} м, диапазон {band} ГГц, "
-                    f"основной материал стен: {t['mats'][key]}, роутеров: {len(S.routers)}, "
-                    f"покрытие сигнала ≥ −75 дБм: {cov:.0f}%. Вопрос: {question}. "
-                    f"Ответь кратко, до 120 слов, {t['lang_ans']}."
-                )
-                with st.spinner("..."):
-                    r = client.models.generate_content(model="gemini-3.5-flash", contents=prompt)
-                st.write(r.text)
-            except Exception as e:
-                st.error(f"Ошибка ИИ: {e}")
+    with st.container(border=True):
+        st.subheader(t["ai"])
+        question = st.text_input(t["q"], t["qdef"])
+        if st.button(t["ask"]):
+            if cov is None:
+                st.warning(t["norouter"])
+            elif not api_key:
+                st.warning(t["nokey"])
+            else:
+                try:
+                    from google import genai
+                    client = genai.Client(api_key=api_key)
+                    prompt = (
+                        f"Ты инженер-радиотехник. План: ширина {width_m} м, диапазон {band} ГГц, "
+                        f"основной материал стен: {t['mats'][key]}, роутеров: {len(S.routers)}, "
+                        f"покрытие сигнала ≥ −75 дБм: {cov:.0f}%. Вопрос: {question}. "
+                        f"Ответь кратко, до 120 слов, {t['lang_ans']}."
+                    )
+                    with st.spinner("..."):
+                        r = client.models.generate_content(model="gemini-3.5-flash", contents=prompt)
+                    st.write(r.text)
+                except Exception as e:
+                    st.error(f"Ошибка ИИ: {e}")
 
 
 if S.page == "home":
