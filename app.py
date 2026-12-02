@@ -23,6 +23,8 @@ T = {
         "foot": "КазГАСА · Основы искусственного интеллекта · Группа РПЗС 25-4",
         "back": "← Главная",
         "plan": "План и карта сигнала",
+        "bw_title": "Чёрно-белая карта стен",
+        "bw_cap": "Чёрное — стены, белое — свободное пространство (задаётся ползунком «Чувствительность стен»).",
         "upload": "Загрузить план (PNG, JPG)",
         "demo": "Демо-план",
         "hint": "Загрузите план или нажмите «Демо-план».",
@@ -70,6 +72,8 @@ T = {
         "foot": "ҚазБСҚА · Жасанды интеллект негіздері · РПЗС 25-4 тобы",
         "back": "← Басты бет",
         "plan": "Жоспар және сигнал картасы",
+        "bw_title": "Ақ-қара қабырға картасы",
+        "bw_cap": "Қара түс — қабырғалар, ақ түс — бос кеңістік («Қабырға сезімталдығы» жүгіртпесімен реттеледі).",
         "upload": "Жоспарды жүктеу (PNG, JPG)",
         "demo": "Демо-жоспар",
         "hint": "Жоспар жүктеңіз немесе «Демо-жоспар» түймесін басыңыз.",
@@ -188,7 +192,10 @@ def best_signal(att, routers, cell, freq, steps=160):
 
 
 def coverage_of(sig, walls):
-    return float((sig[~walls] >= -75).mean())
+    free = ~walls
+    if not free.any():
+        return 0.0
+    return float((sig[free] >= -75).mean())
 
 
 def find_best():
@@ -223,6 +230,17 @@ def demo_image():
                            (550, 300, 572, 350), (120, 320, 180, 342)]:
         cv2.rectangle(img, (x0, y0), (x1, y1), (255, 255, 255), -1)
     return img
+
+
+def render_bw(img, walls):
+    """Отдельный чёрно-белый экран: стены — чёрные, остальное — белое."""
+    w = 800
+    h = int(img.shape[0] * w / img.shape[1])
+    w_big = cv2.resize(walls.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST)
+    w_big = cv2.dilate(w_big, np.ones((3, 3), np.uint8), iterations=1)
+    bw = np.full((h, w), 255, dtype=np.uint8)
+    bw[w_big.astype(bool)] = 0
+    return bw
 
 
 def render(img, walls, sig, routers):
@@ -348,6 +366,11 @@ def tool():
                 f'<span><i style="background:#dc2626"></i>{t["leg"][3]}</span></div>',
                 unsafe_allow_html=True)
             st.caption(t["click_hint"])
+
+        with st.container(border=True):
+            st.subheader(t["bw_title"])
+            st.image(render_bw(img, walls), use_container_width=True)
+            st.caption(t["bw_cap"])
 
     # --- обработка клика ---
     if click and click != S.last_click:
