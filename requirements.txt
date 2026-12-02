@@ -1,0 +1,6 @@
+streamlit
+numpy
+opencv-python-headless
+pillow
+streamlit-image-coordinates
+google-genai
