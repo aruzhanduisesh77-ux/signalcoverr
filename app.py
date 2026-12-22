@@ -1,3 +1,4 @@
+import time
 import numpy as np
 import cv2
 import streamlit as st
@@ -9,6 +10,12 @@ MATS = ["concrete", "brick", "drywall", "metal"]
 ATT = {"concrete": (12, 18), "brick": (8, 11), "drywall": (3, 4), "metal": (22, 32)}  # дБ: 2,4 / 5 ГГц
 FREQ = {"2,4": 2437, "5": 5500}
 TEAM = ["Дүйсеш Аружан", "Ардақұлы Бауыржан", "Аманбай Алуа", "Мерекебай Макпал"]
+
+# Модели ИИ по порядку: если первая недоступна, пробуем следующую.
+# Проверьте актуальные названия в Google AI Studio.
+AI_MODELS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash"]
+AI_RETRIES = 3          # сколько раз пробуем каждую модель
+AI_PAUSE = 2            # пауза между попытками, секунды
 
 T = {
     "ru": {
@@ -58,6 +65,17 @@ T = {
         "e3": "Кабель Cat6, м",
         "e4": "Покрытие ниже 90%: добавьте ещё одну точку или репитер",
         "e5": "Тяжёлые стены: ставьте точку в каждом помещении, а не через стену",
+        "ai_wait": "ИИ думает…",
+        "ai_busy": "ИИ сейчас перегружен (много запросов к Google). Ниже готовая рекомендация по результатам расчёта.",
+        "ai_model": "Модель",
+        "fb_cov": "Покрытие сейчас {cov:.0f}%, роутеров: {n}.",
+        "fb_low": "Покрытие ниже 90%: добавьте ещё одну точку доступа или репитер в мёртвой зоне.",
+        "fb_ok": "Покрытие хорошее: текущей расстановки достаточно.",
+        "fb_pos": "Ставьте роутер в центре плана, подальше от толстых стен, на высоте 2–2,5 м.",
+        "fb_heavy": "Стены тяжёлые ({mat}): лучше ставить точку в каждом помещении, а не через стену.",
+        "fb_light": "Стены лёгкие ({mat}): сигнал проходит неплохо, хватит одной-двух точек.",
+        "fb_band": "Диапазон 2,4 ГГц проходит сквозь стены лучше, 5 ГГц быстрее, но слабее за стенами.",
+        "fb_cable": "Кабель: Cat6, точки доступа Wi-Fi 6 с питанием PoE и PoE-коммутатор.",
         "mats": {"concrete": "Железобетон", "brick": "Кирпич",
                  "drywall": "Гипсокартон", "metal": "Металл"},
     },
@@ -108,6 +126,17 @@ T = {
         "e3": "Cat6 кабель, м",
         "e4": "Қамту 90%-дан төмен: тағы бір нүкте немесе репитер қосыңыз",
         "e5": "Ауыр қабырғалар: нүктені қабырға арқылы емес, әр бөлмеге қойыңыз",
+        "ai_wait": "ЖИ ойланып жатыр…",
+        "ai_busy": "ЖИ қазір бос емес (Google серверіне сұраныс көп). Төменде есеп нәтижесі бойынша дайын кеңес.",
+        "ai_model": "Модель",
+        "fb_cov": "Қазір қамту {cov:.0f}%, роутерлер саны: {n}.",
+        "fb_low": "Қамту 90%-дан төмен: өлі аймаққа тағы бір қолжетімділік нүктесін немесе репитер қосыңыз.",
+        "fb_ok": "Қамту жақсы: қазіргі орналасу жеткілікті.",
+        "fb_pos": "Роутерді жоспардың ортасына, қалың қабырғалардан аулақ, 2–2,5 м биіктікке қойыңыз.",
+        "fb_heavy": "Қабырғалар ауыр ({mat}): нүктені қабырға арқылы емес, әр бөлмеге қойған дұрыс.",
+        "fb_light": "Қабырғалар жеңіл ({mat}): сигнал жақсы өтеді, бір-екі нүкте жеткілікті.",
+        "fb_band": "2,4 ГГц қабырғадан жақсы өтеді, 5 ГГц жылдамырақ, бірақ қабырғаның арғы жағында әлсіз.",
+        "fb_cable": "Кабель: Cat6, PoE қуаты бар Wi-Fi 6 нүктелері және PoE коммутаторы.",
         "mats": {"concrete": "Темірбетон", "brick": "Кірпіш",
                  "drywall": "Гипсокартон", "metal": "Металл"},
     },
@@ -304,6 +333,46 @@ except Exception:
     api_key = ""
 if not api_key:
     api_key = st.sidebar.text_input(t["key"], type="password")
+
+
+# ---------- ИИ-ПОМОЩНИК (с запасными вариантами) ----------
+def ask_gemini(prompt):
+    """Спрашивает Gemini. При перегрузке (503/429) повторяет попытку,
+    затем пробует следующую модель из AI_MODELS.
+    Возвращает (текст, название модели). Если всё не удалось, бросает ошибку."""
+    from google import genai
+    client = genai.Client(api_key=api_key)
+    last_err = None
+    for model in AI_MODELS:
+        for attempt in range(AI_RETRIES):
+            try:
+                r = client.models.generate_content(model=model, contents=prompt)
+                if r.text:
+                    return r.text, model
+                last_err = RuntimeError("empty response")
+            except Exception as e:
+                last_err = e
+                msg = str(e)
+                busy = any(c in msg for c in ("503", "429", "UNAVAILABLE", "RESOURCE_EXHAUSTED"))
+                if busy and attempt < AI_RETRIES - 1:
+                    time.sleep(AI_PAUSE * (attempt + 1))   # ждём и пробуем снова
+                    continue
+                break                                       # другая ошибка: следующая модель
+    raise last_err
+
+
+def local_advice(cov, n, mat_key):
+    """Готовая рекомендация без ИИ, на основе расчёта. Работает всегда."""
+    out = [t["fb_cov"].format(cov=cov, n=n),
+           t["fb_ok"] if cov >= 90 else t["fb_low"],
+           t["fb_pos"]]
+    mat_name = t["mats"][mat_key]
+    if mat_key in ("concrete", "metal"):
+        out.append(t["fb_heavy"].format(mat=mat_name))
+    else:
+        out.append(t["fb_light"].format(mat=mat_name))
+    out += [t["fb_band"], t["fb_cable"]]
+    return out
 
 
 # ---------- РАСЧЁТ СИГНАЛА ----------
@@ -560,25 +629,37 @@ def tool():
         st.subheader(t["ai"])
         question = st.text_input(t["q"], t["qdef"])
         if st.button(t["ask"]):
-            if cov is None:
-                st.warning(t["norouter"])
-            elif not api_key:
+            if not api_key:
                 st.warning(t["nokey"])
             else:
-                try:
-                    from google import genai
-                    client = genai.Client(api_key=api_key)
-                    prompt = (
-                        f"Ты инженер-радиотехник. План: ширина {width_m} м, диапазон {band} ГГц, "
+                # данные плана добавляются, только если роутер уже стоит
+                if cov is None:
+                    context = "Пользователь ещё не поставил роутер на плане."
+                else:
+                    context = (
+                        f"План: ширина {width_m} м, диапазон {band} ГГц, "
                         f"основной материал стен: {t['mats'][key]}, роутеров: {len(S.routers)}, "
-                        f"покрытие сигнала ≥ −75 дБм: {cov:.0f}%. Вопрос: {question}. "
-                        f"Ответь кратко, до 120 слов, {t['lang_ans']}."
+                        f"покрытие сигнала ≥ −75 дБм: {cov:.0f}%."
                     )
-                    with st.spinner("..."):
-                        r = client.models.generate_content(model="gemini-3.5-flash", contents=prompt)
-                    st.write(r.text)
-                except Exception as e:
-                    st.error(f"Ошибка ИИ: {e}")
+                prompt = (
+                    "Ты универсальный ИИ-помощник сайта SignalCover Heatmap "
+                    "(тепловая карта Wi-Fi сигнала в здании). "
+                    "Отвечай на ЛЮБОЙ вопрос пользователя, даже если он не связан с Wi-Fi. "
+                    "Если вопрос про Wi-Fi, роутеры или оборудование, опирайся на данные плана. "
+                    f"Данные плана: {context} "
+                    f"Вопрос: {question}. "
+                    f"Ответь понятно и по делу, до 200 слов, {t['lang_ans']}."
+                )
+                try:
+                    with st.spinner(t["ai_wait"]):
+                        text, used = ask_gemini(prompt)
+                    st.write(text)
+                    st.caption(f"{t['ai_model']}: {used}")
+                except Exception:
+                    st.warning(t["ai_busy"])
+                    if cov is not None:            # готовая рекомендация по расчёту
+                        for line in local_advice(cov, len(S.routers), key):
+                            st.markdown(f"- {line}")
 
 
 if S.page == "home":
